@@ -10,15 +10,17 @@ icon: "code"
 ### Overview
 In this 5 minute quickstart, we will walk through how to submit benefits requests. Each of these requests will trigger a call to the specified insurance payor, and when completed, you'll receive the results at any webhooks you've set up.
 
+### Prerequisites
+
+1. **Create a Call Script** in the dashboard under **Call Scripts**. Configure the questions you want asked on the benefits call, then copy the script ID — you will pass it as `call_script_id`.
+
 ### Create an Inquiry
 
 Let's walk through an example of how to create an inquiry using a POST request.
 
-You will need to provide the necessary information to verify the patient's benefits on behalf of the provider including the procedure codes you are interested in checking.
+You will need to provide the necessary patient and provider information to verify benefits on behalf of the provider.
 
-Make sure to also include one or more `benefits_query` to specify the type of information that's needed. For instance, in addition to `CODE_LOOKUP_BENEFITS` which retrieves just the copay and coinsurance for the procedure codes, you can also include `CODE_LOOKUP_PRIOR_AUTH` to check if a prior authorization is required for the procedure codes and/or `CODE_LOOKUP_FREQUENCIES` to check the frequency limitations for the procedure codes. Some basic plan information (e.g. plan type, effective date, termination date, etc.) will also be included in the response by default, but you'll need to include `DEDUCTIBLES_AND_MAXIMUMS` to get the deductibles and maximums.
-
-<Note> In addition to procedure codes, we can also include custom bundles or follow up questions for your procedure as part of our white-glove API onboarding. [Contact us](mailto:alan@healthharbor.co) for details. </Note>
+<Note> Need help designing a call script or custom follow-up questions? [Contact us](mailto:support@healthharbor.co) for white-glove API onboarding. </Note>
 
 <CodeGroup>
 ```bash cURL
@@ -37,13 +39,7 @@ curl -u [PROJECT_ID]:[API_KEY] --request POST "https://healthharbor.co/api/v0/me
     "practice_billing_address": "123 Main St, New York, NY 10001",
     "tax_id": "123456789",
     "external_id": "provider_123",
-    "benefits_codes": [
-      "94625",
-      "94626"
-    ],
-    "benefits_query": [
-      "CODE_LOOKUP_BENEFITS"
-    ],
+    "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
     "is_specialist": true,
     "place_of_service": "telehealth"
 }'
@@ -67,13 +63,7 @@ payload = {
   "practice_billing_address": "123 Main St, New York, NY 10001",
   "tax_id": "123456789",
   "external_id": "provider_123",
-  "benefits_codes": [
-    "94625",
-    "94626"
-  ],
-  "benefits_query": [
-    "CODE_LOOKUP_BENEFITS"
-  ],
+  "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
   "is_specialist": True,
   "place_of_service": "telehealth"
 }
@@ -118,6 +108,8 @@ response = requests.get(
 
 </CodeGroup>
 
+`automated_results` holds the deductible and out of pocket maximums looked up on Availity without a call. It is usually available while the inquiry is still pending, before `results`, and `creation_ts` is when it was looked up.
+
 Here is a sample response.
 
 ```json JSON
@@ -126,6 +118,15 @@ Here is a sample response.
   "status": "SUCCESS",
   "creation_ts": "2020-01-01T00:00:00.000000Z",
   "summary": "Benefits retrieved successfully.",
+  "automated_results": {
+    "creation_ts": "2020-01-01T00:05:00.000000Z",
+    "maximums": {
+      "individual_deductible": "100",
+      "individual_deductible_used": "80",
+      "individual_out_of_pocket_maximum": "1000",
+      "individual_out_of_pocket_maximum_used": "800"
+    }
+  },
   "results": {
     "call_details": {
       "call_end_time": "2024-03-01T06:00:00.0000Z",
@@ -194,13 +195,7 @@ Here is a sample response.
     "practice_billing_address": "123 Main St, New York, NY 10001",
     "tax_id": "123456789",
     "external_id": "provider_123",
-    "benefits_codes": [
-      "94625",
-      "94626"
-    ],
-    "benefits_query": [
-      "CODE_LOOKUP_BENEFITS"
-    ],
+    "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
     "is_specialist": true,
     "place_of_service": "telehealth"
   }

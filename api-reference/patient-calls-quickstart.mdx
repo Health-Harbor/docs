@@ -1,0 +1,187 @@
+---
+title: "Patient Calls Quickstart"
+icon: "code"
+---
+
+<Warning>
+  These endpoints require authentication. Please see
+  [authentication](../authentication) for more information.
+</Warning>
+
+<Warning>
+  Patient Calls are invite-only. Until your team is activated, all endpoints return
+  HTTP 403 with: "Not yet activated for your team, please email
+  support@healthharbor.co and we'll get you set up!"
+</Warning>
+
+### Overview
+
+In this quickstart, we will walk through how to place outbound patient outreach calls.
+Each request dials the patient using a Call Script you configure
+in the dashboard and a Cartesia voice you select on the request. If the patient does not
+answer, you can optionally leave a voicemail as a fallback. When the call completes, you
+can retrieve results via polling or [webhooks](../webhooks).
+
+### Prerequisites
+
+1. **Activate Patient Calls** for your team by emailing
+   [support@healthharbor.co](mailto:support@healthharbor.co).
+2. **Create a Call Script** in the dashboard under Call Scripts. Copy the script ID —
+   you will pass it as `call_script_id`.
+3. Decide which **voice** to use: `KRISPIN`, `RONALD`, `PRIYA`, or `DEVANSH`.
+
+### Create a Patient Call
+
+Submit a `POST` to `/api/v0/patient-calls/call` with the patient phone number, call script,
+and voice. Omit `desired_call_ts` to start within the next 5 minutes, or pass an ISO 8601
+timestamp to schedule later.
+
+Set `leave_voicemail_if_no_answer` to `true` (default) and provide a `voicemail_script` to
+leave a message when the patient does not pick up. Pass `metadata` key/value pairs that the
+agent can use while running the call script during the live call.
+
+<CodeGroup>
+```bash cURL
+curl -u [PROJECT_ID]:[API_KEY] --request POST "https://healthharbor.co/api/v0/patient-calls/call" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "type": "PATIENT_OUTREACH",
+    "patient_name": "Alex Martin",
+    "patient_phone": "+14155552671",
+    "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "voice": "KRISPIN",
+    "external_id": "campaign_123",
+    "metadata": {
+      "medication": "Atorvastatin",
+      "clinic_name": "Riverside Family Medicine"
+    },
+    "leave_voicemail_if_no_answer": true,
+    "voicemail_script": "Hi, this is Riverside Family Medicine calling about your prescription refill. Please call us back at 555-0100."
+}'
+```
+
+```python Python
+import requests
+import json
+
+url = 'https://healthharbor.co/api/v0/patient-calls/call'
+payload = {
+  "type": "PATIENT_OUTREACH",
+  "patient_name": "Alex Martin",
+  "patient_phone": "+14155552671",
+  "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "voice": "KRISPIN",
+  "external_id": "campaign_123",
+  "metadata": {
+    "medication": "Atorvastatin",
+    "clinic_name": "Riverside Family Medicine"
+  },
+  "leave_voicemail_if_no_answer": True,
+  "voicemail_script": "Hi, this is Riverside Family Medicine calling about your prescription refill. Please call us back at 555-0100."
+}
+response = requests.post(
+  url=url,
+  data=json.dumps(payload),
+  auth=([PROJECT_ID], [API_KEY])
+)
+```
+
+</CodeGroup>
+
+Successful creations will return this response.
+
+<CodeGroup>
+```json JSON
+{
+  "success": true,
+  "call_id": "7d98c8a4-4b17-4e9b-b2f6-6131df874b8b"
+}
+```
+</CodeGroup>
+
+To create many calls at once, use `POST /api/v0/patient-calls/batch-calls` with an array of
+the same request objects.
+
+### Retrieve a Patient Call
+
+Check results with a `GET` and the `call_id` returned when you created the call. This is an
+alternative to receiving updates at your webhook.
+
+<CodeGroup>
+```bash cURL
+curl -u [PROJECT_ID]:[API_KEY] --request GET "https://healthharbor.co/api/v0/patient-calls/calls/7d98c8a4-4b17-4e9b-b2f6-6131df874b8b"
+```
+
+```python Python
+import requests
+
+url = "https://healthharbor.co/api/v0/patient-calls/calls/7d98c8a4-4b17-4e9b-b2f6-6131df874b8b"
+response = requests.get(
+  url=url,
+  auth=([PROJECT_ID], [API_KEY])
+)
+```
+
+</CodeGroup>
+
+Here is a sample response after a live answer.
+
+```json JSON
+{
+  "id": "7d98c8a4-4b17-4e9b-b2f6-6131df874b8b",
+  "status": "SUCCESS",
+  "creation_ts": "2024-03-19T14:25:00.000000Z",
+  "completed_at": "2024-03-19T14:28:12.000000Z",
+  "outcome": "LIVE_ANSWERED",
+  "voicemail_left": false,
+  "call_summary": "Patient confirmed refill; pickup at main pharmacy.",
+  "recording_url": null,
+  "answers": [
+    {
+      "question_id": "q_abc123",
+      "question_text": "Would you like to schedule a refill?",
+      "answer": "Yes"
+    }
+  ],
+  "request": {
+    "type": "PATIENT_OUTREACH",
+    "patient_name": "Alex Martin",
+    "patient_phone": "+14155552671",
+    "desired_call_ts": null,
+    "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "voice": "KRISPIN",
+    "external_id": "campaign_123",
+    "metadata": {
+      "medication": "Atorvastatin",
+      "clinic_name": "Riverside Family Medicine"
+    },
+    "leave_voicemail_if_no_answer": true,
+    "voicemail_script": "Hi, this is Riverside Family Medicine calling about your prescription refill. Please call us back at 555-0100."
+  }
+}
+```
+
+`outcome` will be one of `LIVE_ANSWERED`, `VOICEMAIL_LEFT`, `NO_ANSWER`, or `FAILED` once
+the call is complete. `answers` are populated from your call script when the patient answers
+live; `voicemail_left` is `true` when a fallback voicemail was left.
+
+Alternatively, list calls with `GET /api/v0/patient-calls/calls/`. You can filter by the
+`external_id` you provided when creating the call.
+
+<CodeGroup>
+```bash cURL
+curl -u [PROJECT_ID]:[API_KEY] --request GET "https://healthharbor.co/api/v0/patient-calls/calls/?external_id=campaign_123"
+```
+
+```python Python
+import requests
+
+url = "https://healthharbor.co/api/v0/patient-calls/calls/"
+response = requests.get(
+  url=url,
+  params={"external_id": "campaign_123"},
+  auth=([PROJECT_ID], [API_KEY])
+)
+```
+
+</CodeGroup>

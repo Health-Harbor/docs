@@ -105,26 +105,24 @@ Here is a sample response.
   "creation_ts": "2020-01-01T00:00:00.000000Z",
   "summary": "Claims retrieved successfully.",
   "results": {
-    "status": "APPROVED",
-    "number": "123456789",
-    "timeline": {
-      "date_received": "08-01-2024",
-      "date_processed": "08-05-2024",
-      "date_paid": "08-10-2024"
-    },
-    "unprocessed_claim_info": {
-      "date_processed_up_to": "08-05-2024",
-      "turnaround_time": null,
-    },
-    "code_details": [
+    "call_details": [
       {
-        "procedure_code": "94625",
-        "amound_paid": 80.99,
-        "patient_responsibility": 20.00,
-        "patient_applied_to_deductible": 20.00,
-        "adjustment_details": null,
-        "claim_denial_reason": null,
-        "appeal_or_correction_info": null,
+        "call_end_time": "2024-08-20T18:00:00+00:00",
+        "representative_name": "Deborah M",
+        "reference_number": "2812129"
+      }
+    ],
+    "status": "APPROVED",
+    "claims_info": [
+      {
+        "main_class": "ClaimApprovedInfo",
+        "date_of_service": "08-01-2024",
+        "claim_summary": "Claim #: 123456789; Status: Paid",
+        "date_received": "08-01-2024",
+        "date_processed": "08-05-2024",
+        "date_paid": "08-10-2024",
+        "total_amount_paid": 80.99,
+        "adjustment_details": "Payment method: EFT\nCheck / EFT / VCC number: 9876543210\nPayment sent to: Provider"
       }
     ]
   },
@@ -145,5 +143,14 @@ Here is a sample response.
   }
 }
 ```
+
+### Claim status
+
+`results.status` is one of:
+
+- `NOT_FOUND`: no claim is on file for the date of service. `claim_not_found_info` has patient eligibility on the date of service, the claims mailing address or payer ID, and the timely filing limit when available.
+- `UNPROCESSED`: the claim is on file but has not been finalized. `turnaround_time` and `date_processed_up_to` are included when available.
+- `APPROVED`: the claim was processed. `total_amount_paid` is what insurance paid, which can be `0` when the allowed amount went to the patient's deductible, copay, or coinsurance.
+- `DENIED`: the claim was denied. `claim_denial_reason` and `appeal_or_correction_info` have the payer's reason and next steps when available.
 
 You have successfully created a medical inquiry and retrieved the results! For further details on the parameters and fields in the requests and the responses, please refer to our [Detailed API Reference](endpoint/create-medical-inquiry).
