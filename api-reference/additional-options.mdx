@@ -10,8 +10,36 @@ In addition to patient and practice information needed to complete an inquiry, e
 
 This will allow you to retrieve only the information for that provider and update that information.
 
-#### Custom Benefits Queries
+#### Call Script ID
 
-We can create customized benefits queries for you so they you can specify custom follow-up questions or specific information outside the scope of a typical benefits request. For example, we could ask if two procedures can be performed on the same date of service.
+When creating a dental, medical, or mental health **benefits** inquiry, pass a `call_script_id` to control which questions are asked on the call.
 
-Contact [our team](mailto:alan@healthharbor.co), if you'd like to set one up.
+Create and manage scripts in the dashboard under **Call Scripts**, then copy the script ID from the list.
+
+`benefits_query` is **deprecated**. Prefer `call_script_id` for new integrations. Existing `benefits_query` requests still work; if both are provided, the call uses your script. Claims follow a standard script and do not need a `call_script_id`.
+
+`call_script_id` is also returned on GET inquiry responses when a script is attached.
+
+Example:
+
+```json
+{
+  "type": "BENEFITS",
+  "patient_name": "Alex Martin",
+  "dob": "01-31-1990",
+  "member_id": "567891234",
+  "insurance": "UNITED_HEALTHCARE",
+  "npi": "1245319599",
+  "tax_id": "123456789",
+  "desired_completion_date": "08-25-2024",
+  "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+}
+```
+
+For outbound patient outreach calls, `call_script_id` is required. See the [Patient Calls Quickstart](patient-calls-quickstart).
+
+#### Custom Benefits Queries (deprecated)
+
+`benefits_query` is deprecated in favor of [call scripts](#call-script-id). Existing custom benefits queries continue to work for backward compatibility.
+
+Contact [our team](mailto:support@healthharbor.co) if you need help migrating a custom query to a call script.

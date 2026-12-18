@@ -11,14 +11,15 @@ icon: "code"
 
 In this quickstart, we will retrieve benefits for a patient for a dental provider. We will walk through the requests needed to create an inquiry and retrieve the results.
 
+### Prerequisites
+
+1. **Create a Call Script** in the dashboard under **Call Scripts**. Configure the questions you want asked on the benefits call (including procedure codes, frequencies, treatment history, etc.), then copy the script ID — you will pass it as `call_script_id`.
+
 ### Create an Inquiry
 
 First, we will send a POST request to create a dental inquiry. This provides the information necessary to check the patient's benefits on behalf of the dental provider.
 
-<Info>
-  The first character in the CDT codes (D) can be optionally omitted when passed
-  into `benefits_codes`.
-</Info>
+<Note> Need help designing a call script or custom follow-up questions? [Contact us](mailto:support@healthharbor.co) for white-glove API onboarding. </Note>
 
 <CodeGroup>
 ```bash cURL
@@ -36,13 +37,7 @@ curl -u [PROJECT_ID]:[API_KEY] --request POST "https://healthharbor.co/api/v0/de
     "npi": "1245319599",
     "tax_id": "123456789",
     "external_id": "provider_123",
-    "benefits_codes": [
-      "D0120",
-      "D4240"
-    ],
-    "benefits_query": [
-      "CODE_LOOKUP_BENEFITS"
-    ],
+    "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
     "is_specialist": true
 }'
 ```
@@ -64,13 +59,7 @@ payload = {
   "npi": "1245319599",
   "tax_id": "123456789",
   "external_id": "provider_123",
-  "benefits_codes": [
-    "D0120",
-    "D4240"
-  ],
-  "benefits_query": [
-    "CODE_LOOKUP_BENEFITS",
-  ],
+  "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
   "is_specialist": True
 }
 response = requests.post(
@@ -172,8 +161,7 @@ Here is a sample response.
       "npi": "1245319599",
       "tax_id": "123456789",
       "external_id": "provider_123",
-      "benefits_codes": ["D0120", "D4240"],
-      "benefits_query": ["CODE_LOOKUP_BENEFITS"],
+      "call_script_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
       "is_specialist": true
     }
   }
@@ -198,153 +186,5 @@ response = requests.get(
 ```
 
 </CodeGroup>
-
----
-
-Here is an example of a more complex benefits request that also retrieves frequencies and treatment history. Note the addition of `CODE_LOOKUP_FREQUENCIES` and `TREATMENT_HISTORY` to `benefits_query`.
-
-<CodeGroup>
-```bash cURL
-curl -u [PROJECT_ID]:[API_KEY] --request POST "https://healthharbor.co/api/v0/dental/inquiries" \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "type": "BENEFITS",
-    "desired_completion_date": "08-25-2024",
-    "patient_name": "Alex Martin",
-    "dob": "01-31-2000",
-    "member_id": "123456789",
-    "group_id": "123456",
-    "insurance": "UNITED_HEALTHCARE",
-    "insurance_in_network": true,
-    "npi": "1245319599",
-    "tax_id": "123456789",
-    "external_id": "provider_123",
-    "benefits_codes": [
-      "D0120",
-      "D4240"
-    ],
-    "benefits_query": [
-      "CODE_LOOKUP_BENEFITS", "CODE_LOOKUP_FREQUENCIES", "TREATMENT_HISTORY"
-    ],
-    "is_specialist": true
-}'
-```
-
-```python Python
-import requests
-import json
-
-url = 'https://healthharbor.co/api/v0/dental/inquiries'
-payload = {
-  "type": "BENEFITS",
-  "desired_completion_date": "08-25-2024",
-  "patient_name": "Alex Martin",
-  "dob": "01-31-2000",
-  "member_id": "123456789",
-  "group_id": "123456",
-  "insurance": "UNITED_HEALTHCARE",
-  "insurance_in_network": True,
-  "npi": "1245319599",
-  "tax_id": "123456789",
-  "external_id": "provider_123",
-  "benefits_codes": [
-    "D0120",
-    "D4240"
-  ],
-  "benefits_query": [
-    "CODE_LOOKUP_BENEFITS", "CODE_LOOKUP_FREQUENCIES", "TREATMENT_HISTORY"
-  ],
-  "is_specialist": True
-}
-response = requests.post(
-  url = url,
-  data=json.dumps(payload),
-  auth=([PROJECT_ID], [API_KEY])
-)
-
-```
-
-</CodeGroup>
-
-And the associated response:
-
-```json JSON
-[
-  {
-    "id": "722b06d8-1855-402b-9916-bfa450cc1572",
-    "status": "SUCCESS",
-    "creation_ts": "2023-08-01T00:00:00.000000Z",
-    "summary": "Benefits retrieved successfully.",
-    "results": {
-      "call_details": [{
-        "call_end_time": "2023-08-01T06:00:00.0000Z",
-        "representative_name": "Deborah M",
-        "reference_number": "2812129",
-        "call_recording_url": "https://www.google.com/voice_recording.wav"
-      }],
-      "treatment_history": {
-        "10-01-2020": [{
-          "procedure_code": "D1110",
-          "tooth_numbers": [1, 21],
-          "surfaces": ["occlusal"],
-          "quadrant_numbers": [10]
-          },
-          {
-          "procedure_code": "D1120",
-          "tooth_numbers": [5],
-          "surfaces": ["distal"],
-          "quadrant_numbers": [20,30]
-          }
-        ]
-      },
-      "procedure_codes": [
-        [
-          {
-            "procedure_code": "D0120",
-            "procedure_name": "Exam"
-          },
-          {
-            "is_covered": true,
-            "is_prior_auth_required": false,
-            "coverage_percentage": 100.0,
-            "frequency_limitations": "once per 36 floating months",
-            "more_info": ""
-          }
-        ],
-        [
-          {
-            "procedure_code": "D4240",
-            "procedure_name": "Gingival Flap Procedure"
-          },
-          {
-            "is_covered": true,
-            "is_prior_auth_required": true,
-            "prior_auth_info": "Call United Healthcare at 555-123-1234",
-            "coverage_percentage": 50.0,
-            "frequency_limitations": "once per 5 years"
-            "more_info": ""
-          }
-        ]
-      ]
-    },
-    "request": {
-      "type": "BENEFITS",
-      "desired_completion_date": "08-25-2024",
-      "patient_name": "Alex Martin",
-      "dob": "01-31-2020",
-      "member_id": "123456789",
-      "group_id": "123456",
-      "insurance_in_network": true,
-      "insurance": "UNITED_HEALTHCARE",
-      "npi": "1245319599",
-      "tax_id": "123456789",
-      "external_id": "provider_123",
-      "benefits_codes": ["D0120", "D4240"],
-      "benefits_query": ["CODE_LOOKUP_BENEFITS",  "CODE_LOOKUP_FREQUENCIES", "TREATMENT_HISTORY"],
-      "is_specialist": true
-    }
-  }
-]
-```
 
 Great! Now you have successfully created a dental inquiry and retrieved the results. For further details on the parameters and fields in the requests and the responses, please refer to our [Detailed API Reference](endpoint/create-dental-inquiry).

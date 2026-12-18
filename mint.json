@@ -18,7 +18,7 @@
   "topbarLinks": [
     {
       "name": "Support",
-      "url": "mailto:alan@healthharbor.co"
+      "url": "mailto:support@healthharbor.co"
     }
   ],
   "topbarCtaButton": {
@@ -84,6 +84,17 @@
       "pages": [
         "api-reference/transcript-verification-quickstart",
         "api-reference/endpoint/get-transcript-verifications"
+      ]
+    },
+    {
+      "group": "Patient Calls",
+      "pages": [
+        "api-reference/patient-calls-quickstart",
+        "api-reference/endpoint/create-patient-call",
+        "api-reference/endpoint/create-patient-batch-calls",
+        "api-reference/endpoint/get-patient-call",
+        "api-reference/endpoint/get-patient-calls",
+        "api-reference/endpoint/delete-patient-call"
       ]
     }
   ],

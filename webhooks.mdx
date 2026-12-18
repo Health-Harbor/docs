@@ -57,7 +57,11 @@ axios.post(url, payload, {
 </CodeGroup>
 
 ### Webhook Request Format
-As a request, you will receieve a JSON object similar to the following. Each request contains a subscription_id, a message hash that can be used to uniquely identify the message to prevent duplicates and an array of inquiries that have been updated. Each inquiry object is the same as the one you would receive from the polling based API as a response. See the responses on the respective quickstarts for more information: [Dental](/docs/api-reference/dental-quickstart), [Mental Health](/docs/api-reference/mental-health-quickstart), [Medical](/docs/api-reference/medical-quickstart).
+As a request, you will receieve a JSON object similar to the following. Each request contains a subscription_id, a message hash that can be used to uniquely identify the message to prevent duplicates and an array of inquiries that have been updated. Each inquiry object is the same as the one you would receive from the polling based API as a response. See the responses on the respective quickstarts for more information: [Dental](/docs/api-reference/dental-quickstart), [Mental Health](/docs/api-reference/mental-health-quickstart), [Medical](/docs/api-reference/medical-benefits-quickstart), [Patient Calls](/docs/api-reference/patient-calls-quickstart).
+
+<Note>
+Patient call webhook payloads include the same fields as `GET /api/v0/patient-calls/calls/{id}`, including `outcome` (`LIVE_ANSWERED`, `VOICEMAIL_LEFT`, `NO_ANSWER`, or `FAILED`), `voicemail_left`, structured `answers` from your call script, and the original `request` (including `metadata`).
+</Note>
 
 <Note>
 Due to limitations on POST request payload size, if the request is too large, it may be broken up into multiple requests that are sent in quick succession at the specified frequency.
@@ -112,7 +116,7 @@ If you're utilizing Rails, Django, or another web framework, your site likely ve
 ### Webhook Security and Verification
 We sign all Webhook events with a signature to ensure that they are authentic and have not been tampered with. This signature is included in the `X-HealthHarbor-Signature` header of the request. You can use this signature to verify the authenticity of the event.
 
-Signatures are generated using a hash-based message authentication code (HMAC) with SHA-256. The signature is computed using the secret key provided by Health Harbor (contact alan@healthharbor.co if you need the webhook secret). You can verify the signature by re-computing it using the same secret key and comparing it to the signature in the request.
+Signatures are generated using a hash-based message authentication code (HMAC) with SHA-256. The signature is computed using the secret key provided by Health Harbor (contact support@healthharbor.co if you need the webhook secret). You can verify the signature by re-computing it using the same secret key and comparing it to the signature in the request.
 
 Here's an example code snippet that compares the signature in the request to the computed signature:
   <CodeGroup>
